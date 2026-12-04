@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Softflex Page Checklist</title>
+<style>
+body{font:14px/1.45 "Segoe UI",sans-serif;color:#1d2433;margin:0 auto;max-width:1100px;padding:16px}
+h1{color:#0b2a5b;margin:0 0 4px}h2{color:#0b2a5b;font-size:16px;margin:18px 0 6px}
+.bar{position:sticky;top:0;background:#fff;border-bottom:2px solid #0b2a5b;padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
+button,select,input[type=search],input[type=text]{font:inherit;padding:6px 10px;border:1px solid #aab4c8;border-radius:5px;background:#fff}
+button{cursor:pointer}#confirm{background:#0b2a5b;color:#fff;font-weight:600;margin-left:auto}
+.count{display:flex;gap:16px;margin:10px 0;font-weight:600;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #cfd6e4;padding:5px 7px;text-align:left;vertical-align:middle}
+th{background:#0b2a5b;color:#fff}.g td{background:#e8eef8;font-weight:600}
+td.c{text-align:center;width:62px}td.c input{width:18px;height:18px;cursor:pointer}
+.u{font-family:Consolas,monospace;font-size:12px;word-break:break-all}.s{color:#a15c00;font-size:12px;font-weight:600}
+td input[type=text]{width:100%;box-sizing:border-box;border-color:#dde2ec}
+tr.use{background:#edf8ee}tr.no{background:#fdeeee}
+#out{display:none}
+@page{size:A4;margin:12mm}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:0;max-width:none;font-size:10pt}.screen{display:none!important}#out{display:block}tr{break-inside:avoid}h2{break-after:avoid}a{color:inherit;text-decoration:none}}
+</style></head><body>
+<h1>Softflex Page Checklist</h1>
+<div class="screen">
+<p>Tick <b>Use</b> or <b>Not use</b> for each page. Your ticks are saved in this browser. Then press <b>Confirm and save to PDF</b> and choose "Save as PDF" in the print window.</p>
+<div class="bar">
+<label>Checked by <input type="text" id="who"></label>
+<label>Website <input type="text" id="base" value="http://127.0.0.1:8000"></label>
+<input type="search" id="q" placeholder="Search name or URL">
+<select id="f"><option value="">Show all</option><option value="todo">Not checked</option><option value="use">Use</option><option value="no">Not use</option></select>
+<button id="all">Tick all shown as Use</button><button id="reset">Clear all</button>
+<button id="confirm">Confirm and save to PDF</button>
+</div>
+<div class="count" id="count"></div>
+<table><thead><tr><th>No.</th><th>Page name</th><th>URL (click to open)</th><th>Use</th><th>Not use</th><th>Note</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<div id="out"></div>
+<script>
+const P=[{"g": "Main and company pages", "n": "Home", "u": "/", "s": false}, {"g": "Main and company pages", "n": "PCI DSS Certification Achievements", "u": "/certifications", "s": false}, {"g": "Main and company pages", "n": "Our Clients: Banks, MFIs & Government", "u": "/clients", "s": false}, {"g": "Main and company pages", "n": "Contact Softflex", "u": "/contact", "s": false}, {"g": "Main and company pages", "n": "Cyber Security & Compliance Services", "u": "/cyber-security", "s": true}, {"g": "Main and company pages", "n": "Our Technology Partners", "u": "/partners", "s": false}, {"g": "Main and company pages", "n": "Privacy Policy", "u": "/privacy", "s": false}, {"g": "Main and company pages", "n": "Terms of Service", "u": "/terms", "s": false}, {"g": "Main and company pages", "n": "IT Training & Cyber Security Courses", "u": "/training", "s": false}, {"g": "Main and company pages", "n": "Why Softflex", "u": "/why-softflex", "s": false}, {"g": "Industries", "n": "Banking & Financial Services Solutions", "u": "/industries/banking-and-financial-services", "s": false}, {"g": "Industries", "n": "Government & Public Sector Solutions", "u": "/industries/government", "s": false}, {"g": "Industries", "n": "InsurTech & Core Insurance Software Architecture", "u": "/industries/insurance", "s": false}, {"g": "Industries", "n": "Microfinance Institutions (MFI) Solutions", "u": "/industries/microfinance-institutions", "s": false}, {"g": "Industries", "n": "MNC & Large Enterprise Solutions", "u": "/industries/mnc", "s": false}, {"g": "Industries", "n": "Telecommunications & BSS/OSS Infrastructure Architecture", "u": "/industries/telecommunications", "s": false}, {"g": "Solutions", "n": "Temenos FLEXCUBE Core Banking Services", "u": "/core-banking-services-temenos-flexcube", "s": false}, {"g": "Solutions", "n": "Banking Software & Mobile App Development, Financial CRM", "u": "/solutions/backing-software-and-app-crm-software-development", "s": false}, {"g": "Solutions", "n": "Banking AML & Real-Time Fraud Prevention Platform", "u": "/solutions/banking-aml-and-fraud-platform", "s": false}, {"g": "Solutions", "n": "Banking Software for Banks & MFIs", "u": "/solutions/banking-and-fis", "s": true}, {"g": "Solutions", "n": "Banking Certification & Regulatory Compliance", "u": "/solutions/banking-certification-and-compliance", "s": false}, {"g": "Solutions", "n": "Loan Origination System (LOS) & Debt Collection Platform", "u": "/solutions/banking-los-and-collection-platform", "s": false}, {"g": "Solutions", "n": "Banking Security & Financial Cyber Defense", "u": "/solutions/banking-security", "s": false}, {"g": "Solutions", "n": "Enterprise Cloud Consulting & Migration Services", "u": "/solutions/cloud-consulting-and-cloud-migration-services", "s": false}, {"g": "Solutions", "n": "Data Automation, Data Science & Warehouse Solutions", "u": "/solutions/data", "s": false}, {"g": "Solutions", "n": "Digital Channels & Mobile Banking Solutions", "u": "/solutions/digital-channels", "s": false}, {"g": "Solutions", "n": "Government Software & IT Consulting", "u": "/solutions/government", "s": true}, {"g": "Solutions", "n": "Insurance Software: Policy & Claims", "u": "/solutions/insurance", "s": true}, {"g": "Solutions", "n": "24/7 Managed SOC Service", "u": "/solutions/managed-outsourcing-soc-service-24-x-7", "s": false}, {"g": "Solutions", "n": "WSO2 API Management & Integration", "u": "/solutions/middleware-api-m-ei-is-wso2", "s": false}, {"g": "Solutions", "n": "Enterprise Software: ERP, HRMS & CRM", "u": "/solutions/mnc", "s": true}, {"g": "Expertise and resources", "n": "ISO 27001 & ISO 22301 Certification Advisory", "u": "/expertise-and-resources/iso-standards", "s": false}, {"g": "Expertise and resources", "n": "PCI DSS Compliance Advisory", "u": "/expertise-and-resources/pci-dss", "s": false}, {"g": "Expertise and resources", "n": "PCI PIN Security Compliance & QPA Advisory", "u": "/expertise-and-resources/pci-pin", "s": false}, {"g": "Expertise and resources", "n": "SOC 2 Type 2 Audit Readiness Advisory", "u": "/expertise-and-resources/soc-2-type-2", "s": false}, {"g": "Expertise and resources", "n": "SWIFT CSP Independent Assessment & CSCF Advisory", "u": "/expertise-and-resources/swift-assessment", "s": false}, {"g": "Project management", "n": "Enterprise Case Studies & Lessons Learned - Banking & Middleware Architecture", "u": "/education/lesson-one", "s": false}, {"g": "Project management", "n": "Project Portfolio & Enterprise Client Success", "u": "/project-management/project-portfolio", "s": false}, {"g": "Project management", "n": "Client Success Stories - Banking Modernization & Security Compliance", "u": "/project-management/success-stories", "s": false}, {"g": "Careers (list and open jobs)", "n": "IT Careers in Cambodia", "u": "/careers", "s": false}, {"g": "Careers (list and open jobs)", "n": "Client Account Supervisor", "u": "/careers/client-account-supervisor", "s": false}, {"g": "Careers (list and open jobs)", "n": "Digital Marketing Specialist / Executive", "u": "/careers/digital-marketing", "s": false}, {"g": "Careers (list and open jobs)", "n": "Senior Business Development Officer", "u": "/careers/senior-business-development-officer", "s": false}, {"g": "News (list and published articles)", "n": "Softflex News & Events", "u": "/news", "s": false}, {"g": "News (list and published articles)", "n": "Banking Redefined", "u": "/news/banking-redefined-2023", "s": false}, {"g": "News (list and published articles)", "n": "CISO ROUNDATABLE: STRENGTHENING CYBER DEFENSES IN THE FACE OF RANSOMWARE", "u": "/news/ciso-roundtable-ransomware-2023", "s": false}, {"g": "News (list and published articles)", "n": "Staying Ahead of the Curve: Understanding the Latest Cyber Risks for Financial Services...", "u": "/news/cyber-risks-financial-services-asia-2023", "s": false}, {"g": "News (list and published articles)", "n": "Fuelling business modernization with data management, automation, and Al.", "u": "/news/data-management-automation-ai-workshop-2024", "s": false}, {"g": "News (list and published articles)", "n": "Deliver Financial Data Fast", "u": "/news/deliver-financial-data-fast", "s": false}, {"g": "News (list and published articles)", "n": "Unlocking Prosperity: Connecting Cambodia with Global Banking Trends", "u": "/news/digital-cambodia-2024", "s": false}, {"g": "News (list and published articles)", "n": "Digital Cambodia In-person Event April 2023", "u": "/news/digital-cambodia-april-2023", "s": false}, {"g": "News (list and published articles)", "n": "FORTIFYING CAMBODIA’S DIGITAL FUTURE WITH IMPERVA APPLICATION AND DATA SECURITY", "u": "/news/imperva-workshop-cambodia-2024", "s": false}, {"g": "News (list and published articles)", "n": "Invitation to Online Webinar: Discussion on trends in privacy regulations in Asia Pacif...", "u": "/news/privacy-regulations-asia-pacific-webinar-2023", "s": false}, {"g": "News (list and published articles)", "n": "Securing Mobile Banking Apps in a Zero Trust World", "u": "/news/securing-mobile-banking-apps-zero-trust", "s": false}, {"g": "News (list and published articles)", "n": "Business trip to SISA Head Office in Bangalore, India for SoC Managed Service on 8-11 N...", "u": "/news/sisa-bangalore-soc-visit-2023", "s": false}, {"g": "News (list and published articles)", "n": "សិក្ខាសាលាស្តីអំពី កោសល្យវិច្ឆ័យសុវត្ថិភាពឌីជីថលលើប្រព័ន្ធអីនធើណែតចៀសវាង ការវាយប្រហារ ន...", "u": "/news/sisa-digital-security-workshop-khmer-2023", "s": false}, {"g": "News (list and published articles)", "n": "SoftFlex corporate profile: Cambodia, Laos and our technology portfolio", "u": "/news/softflex-corporate-profile-cambodia-laos", "s": false}, {"g": "News (list and published articles)", "n": "SoftFlex Solutions Co., Ltd and SISA signing up an Exclusivity Agreement together to De...", "u": "/news/softflex-sisa-exclusivity-agreement", "s": false}, {"g": "News (list and published articles)", "n": "Sonar’s Clean Code webinar series date: 26th September 2023, 2PM", "u": "/news/sonar-clean-code-webinar-2023", "s": false}, {"g": "News (list and published articles)", "n": "LIVE webinar on October 26th, 2023 2:00 PM to 3:30 PM  Topic: The best practice of buil...", "u": "/news/sonarqube-enterprise-code-webinar-2023", "s": false}, {"g": "News (list and published articles)", "n": "First Round Table Event: “Driving Your Digital Banking Transformation Journey from Impl...", "u": "/news/temenos-round-table-2024", "s": false}], KEY='softflexPageCheck';
+let S={who:'',base:'http://127.0.0.1:8000',p:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const get=u=>S.p[u]||(S.p[u]={v:'',note:''});
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+const link=u=>{const a=el('a',u);a.href=S.base.replace(/\/+$/,'')+u;a.target='_blank';a.rel='noopener';return a};
+let group='';
+P.forEach((x,i)=>{
+  if(x.g!==group){group=x.g;const r=el('tr',undefined,'g');r.dataset.g=group;const d=el('td',group+' ('+P.filter(y=>y.g===group).length+')');d.colSpan=6;r.append(d);$('rows').append(r)}
+  const r=el('tr');r.dataset.i=i;
+  const name=el('td',x.n+' ');if(x.s)name.append(el('span','(short text)','s'));
+  const url=el('td',undefined,'u');url.append(link(x.u));
+  r.append(el('td',i+1),name,url);
+  ['use','no'].forEach(v=>{const d=el('td',undefined,'c'),c=el('input');c.type='checkbox';c.dataset.v=v;c.setAttribute('aria-label',(v==='use'?'Use: ':'Not use: ')+x.n);
+    c.onchange=()=>{get(x.u).v=c.checked?v:'';save();draw()};d.append(c);r.append(d)});
+  const d=el('td'),n=el('input');n.type='text';n.value=get(x.u).note;n.setAttribute('aria-label','Note: '+x.n);n.oninput=()=>{get(x.u).note=n.value;save()};d.append(n);r.append(d);
+  $('rows').append(r);
+});
+const tally=()=>{const t={use:0,no:0,todo:0};P.forEach(x=>t[get(x.u).v||'todo']++);return t};
+function draw(){
+  const q=$('q').value.toLowerCase(),f=$('f').value,shown=new Set();
+  document.querySelectorAll('tr[data-i]').forEach(r=>{const x=P[r.dataset.i],v=get(x.u).v;
+    r.className=v;r.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=c.dataset.v===v);
+    r.hidden=!((x.n+' '+x.u).toLowerCase().includes(q)&&(!f||(v||'todo')===f));if(!r.hidden)shown.add(x.g)});
+  document.querySelectorAll('tr.g').forEach(r=>r.hidden=!shown.has(r.dataset.g));
+  const t=tally();$('count').textContent='Total: '+P.length+'   |   Use: '+t.use+'   |   Not use: '+t.no+'   |   Not checked: '+t.todo;
+}
+function report(){
+  const o=$('out'),t=tally();o.textContent='';
+  o.append(el('p','Date: '+new Date().toLocaleDateString('en-GB')+'    Checked by: '+(S.who||'________________')));
+  o.append(el('p','Total pages: '+P.length+'  |  Use: '+t.use+'  |  Not use: '+t.no+'  |  Not checked: '+t.todo));
+  [['use','Pages to use'],['no','Pages not to use'],['todo','Pages not checked yet']].forEach(([k,label])=>{
+    const list=P.map((x,i)=>[x,i]).filter(([x])=>(get(x.u).v||'todo')===k);
+    if(!list.length)return;
+    o.append(el('h2',label+' ('+list.length+')'));
+    const tb=el('table'),h=tb.createTHead().insertRow();['No.','Page name','URL','Note'].forEach(c=>h.append(el('th',c)));
+    const b=tb.createTBody();
+    list.forEach(([x,i])=>{const r=b.insertRow();r.append(el('td',i+1),el('td',x.n),el('td',x.u,'u'),el('td',get(x.u).note))});
+    o.append(tb);
+  });
+  o.append(el('p','Signature: ______________________      Approved by: ______________________'));
+}
+$('who').value=S.who;$('base').value=S.base;
+$('who').oninput=e=>{S.who=e.target.value;save()};
+$('base').onchange=e=>{S.base=e.target.value.trim();save();document.querySelectorAll('tr[data-i]').forEach(r=>r.querySelector('a').href=S.base.replace(/\/+$/,'')+P[r.dataset.i].u)};
+$('base').onchange({target:$('base')});
+$('q').oninput=draw;$('f').onchange=draw;
+$('all').onclick=()=>{document.querySelectorAll('tr[data-i]').forEach(r=>{if(!r.hidden)get(P[r.dataset.i].u).v='use'});save();draw()};
+$('reset').onclick=()=>{if(confirm('Clear all ticks and notes?')){S.p={};save();document.querySelectorAll('td input[type=text]').forEach(n=>n.value='');draw()}};
+$('confirm').onclick=()=>{const t=tally();if(t.todo&&!confirm(t.todo+' pages are not checked yet. Save to PDF anyway?'))return;report();window.print()};
+window.onbeforeprint=report;
+draw();
+</script></body></html>
